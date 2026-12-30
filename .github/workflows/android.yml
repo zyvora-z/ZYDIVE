@@ -18,6 +18,10 @@ jobs:
           java-version: '17'
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+      - name: Install ZYDIVE logo resources
+        run: |
+          mkdir -p app/src/main/res/drawable-nodpi
+          cp assets/branding/file_00000000921491f5857debd109113b87.png app/src/main/res/drawable-nodpi/zydive_logo.png
       - name: Build debug APK
         run: gradle assembleDebug
       - name: Upload APK
