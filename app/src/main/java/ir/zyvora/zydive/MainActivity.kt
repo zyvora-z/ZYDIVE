@@ -44,6 +44,12 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
   button(body,"خواندن متن صفحه فعلی"){val s=ZydiveAccessibilityService.readText();result.text=s.ifBlank{"سرویس دسترسی فعال نیست یا متن قابل‌خواندن نیست."}}
   button(body,"بازگشت"){if(!ZydiveAccessibilityService.back())status.text="ابتدا سرویس دسترسی را فعال کن."}
   button(body,"رفتن به صفحه اصلی"){if(!ZydiveAccessibilityService.home())status.text="ابتدا سرویس دسترسی را فعال کن."}
+  button(body,"نمایش برنامه‌های اخیر"){if(!ZydiveAccessibilityService.recents())status.text="ابتدا سرویس دسترسی را فعال کن."}
+  button(body,"بازکردن اعلان‌ها"){if(!ZydiveAccessibilityService.notifications())status.text="ابتدا سرویس دسترسی را فعال کن."}
+  button(body,"بازکردن تنظیمات سریع"){if(!ZydiveAccessibilityService.quickSettings())status.text="ابتدا سرویس دسترسی را فعال کن."}
+  button(body,"اسکرول پایین"){if(!ZydiveAccessibilityService.scroll(true))status.text="اسکرول انجام نشد."}
+  button(body,"اسکرول بالا"){if(!ZydiveAccessibilityService.scroll(false))status.text="اسکرول انجام نشد."}
+  button(body,"برنامه فعال را تشخیص بده"){result.text="بسته فعال: "+ZydiveAccessibilityService.activePackage()}
   body.addView(TextView(this).apply{text="حریم خصوصی: خواندن و کنترل صفحه فقط پس از فعال‌سازی دستی سرویس Accessibility توسط شما انجام می‌شود. این نسخه متن و عناصر قابل‌دسترسی را می‌خواند، نه تصویر خام صفحه.";textSize=12f;setTextColor(0xFF9FB5D2.toInt());setPadding(4,18,4,8)})
   scroll.addView(body);root.addView(scroll);setContentView(root)
  }
@@ -68,10 +74,17 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
   q.contains("صدا زیاد")->volume(AudioManager.ADJUST_RAISE)
   q.contains("صدا کم")->volume(AudioManager.ADJUST_LOWER)
   q.contains("بازگشت")||q=="back"->{if(!ZydiveAccessibilityService.back())status.text="سرویس دسترسی را فعال کن."}
-  q.contains("صفحه اصلی")->{if(!ZydiveAccessibilityService.home())status.text="سرویس دسترسی را فعال کن."}
+  q.contains("صفحه اصلی")||q.contains("هوم")||q.contains("برو خانه")->{if(!ZydiveAccessibilityService.home())status.text="سرویس دسترسی را فعال کن."}
+  q.contains("برنامه های اخیر")||q.contains("برنامه‌های اخیر")||q.contains("recent apps")->ZydiveAccessibilityService.recents()
+  q.contains("اعلان")||q.contains("notification")->ZydiveAccessibilityService.notifications()
+  q.contains("تنظیمات سریع")||q.contains("quick settings")->ZydiveAccessibilityService.quickSettings()
+  q.contains("اسکرول پایین")||q.contains("برو پایین")||q.contains("پایین برو")->ZydiveAccessibilityService.scroll(true)
+  q.contains("اسکرول بالا")||q.contains("برو بالا")||q.contains("بالا برو")->ZydiveAccessibilityService.scroll(false)
+  q.startsWith("نگه دار روی ")||q.startsWith("لمس طولانی ")->{val target=s.substringAfter("روی ").ifBlank{s.substringAfter("لمس طولانی ")}.trim();status.text=if(ZydiveAccessibilityService.longClick(target))"لمس طولانی انجام شد." else "عنصر پیدا نشد یا قابل لمس طولانی نیست."}
+  q.startsWith("بنویس ")||q.startsWith("تایپ کن ")->{val value=s.substringAfter("بنویس ").ifBlank{s.substringAfter("تایپ کن ")};status.text=if(ZydiveAccessibilityService.typeText("",value))"متن وارد شد." else "برای تایپ دقیق، ابتدا فیلد ورودی را مشخص کن یا روی آن فوکوس بده."}
   q.contains("صفحه را بخوان")||q.contains("صفحه رو بخون")->result.text=ZydiveAccessibilityService.readText().ifBlank{"متنی پیدا نشد یا سرویس فعال نیست."}
   q.startsWith("کلیک روی ")->{val target=s.substringAfter("کلیک روی ").trim();status.text=if(ZydiveAccessibilityService.click(target))"کلیک انجام شد." else "عنصر پیدا نشد یا سرویس فعال نیست."}
-  else->{result.text="فرمان دریافت شد: $s";speak("فرمان دریافت شد. برای این عبارت هنوز عملی تعریف نشده است.")}
+  else->{result.text="متوجه شدم: $s\\n\\nمی‌توانم درباره فرمان‌های موجود راهنمایی بدهم یا متن را برایت بخوانم.";speak("متوجه شدم. این فرمان هنوز به یک عمل مشخص متصل نشده است.")}
  }}
  private fun openApp(pkg:String,label:String){val i=packageManager.getLaunchIntentForPackage(pkg);if(i!=null)startActivity(i)else status.text="$label نصب نیست."}
  private fun flash(){try{val m=getSystemService(Context.CAMERA_SERVICE) as CameraManager;val id=m.cameraIdList.firstOrNull{m.getCameraCharacteristics(it).get(CameraCharacteristics.FLASH_INFO_AVAILABLE)==true}?:run{status.text="چراغ‌قوه موجود نیست.";return};torch=!torch;m.setTorchMode(id,torch);status.text=if(torch)"چراغ روشن شد." else "چراغ خاموش شد."}catch(e:Exception){status.text="خطای چراغ‌قوه"}}
