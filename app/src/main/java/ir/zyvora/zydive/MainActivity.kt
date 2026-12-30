@@ -27,7 +27,8 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
  private fun ui(){
   val root=LinearLayout(this).apply{orientation=1;setPadding(24,30,24,24);setBackgroundColor(0xFF081326.toInt())}
   val scroll=ScrollView(this);val body=LinearLayout(this).apply{orientation=1}
-  body.addView(TextView(this).apply{text="ZYDIVE";textSize=32f;gravity=Gravity.CENTER;setTextColor(0xFF56D7FF.toInt())})
+  body.addView(ImageView(this).apply{setImageResource(R.drawable.zydive_logo);adjustViewBounds=true;scaleType=android.widget.ImageView.ScaleType.FIT_CENTER;layoutParams=LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,220)})
+  body.addView(TextView(this).apply{text="ZYDIVE";textSize=25f;gravity=Gravity.CENTER;setTextColor(0xFF56D7FF.toInt())})
   status=TextView(this).apply{text="دستیار آماده است";gravity=Gravity.CENTER;setTextColor(0xFFAAC3DF.toInt());setPadding(0,8,0,18)}
   result=TextView(this).apply{text="سلام! فرمانت را بگو.";textSize=18f;setTextColor(-1);setPadding(16,22,16,22);setBackgroundColor(0xFF172A43.toInt())}
   body.addView(status);body.addView(result);section(body,"فرمان صوتی")
